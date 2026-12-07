@@ -133,3 +133,22 @@ Açıklama:
 - Son sorgu username ve password sütununu yan yana basıyor; administrator satırındaki plaintext şifreyle login olunuyor.
 
 Sonuç: Çözüldü ✅
+
+Lab: SQL injection UNION attack, determining the number of columns returned by the query
+Zorluk: Orta - https://portswigger.net/web-security/sql-injection/union-attacks/lab-determine-number-of-columns
+
+Hedef: UNION saldırısı için orijinal sorgunun kaç sütun döndürdüğünü bulmak.
+
+Zaafiyet: category parametresi filtrelenmeden sorguya ekleniyor (UNION-based injection).
+
+Payload:
+1) ORDER BY ile yoklama: category=Pets' ORDER BY 1--  2--  3--  4--   -> 4'te 500 patladı, demek 3 sütun
+2) UNION ile teyit: category=Pets' UNION SELECT NULL,NULL,NULL--   -> 200, lab çözüldü
+
+Açıklama:
+- ORDER BY N → sonucu N'inci sütuna göre sıralar; o sütun yoksa sorgu patlar. İlk hata aldığın sayının bir eksiği sütun sayısıdır (4'te patladı → 3 sütun).
+- UNION'da iki sorgunun sütun sayısı birebir eşleşmezse sorgu patlar; NULL her veri tipine uyduğu için tip çakışması olmadan sadece sütun sayısını yoklamaya yarar.
+- Doğru sayıda NULL (3) verilince 200 döndü, UNION oturdu — sütun sayısı teyit edildi.
+- -- → kalan sorguyu susturuyor.
+
+Sonuç: Çözüldü ✅
