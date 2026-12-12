@@ -173,3 +173,22 @@ Açıklama:
 - -- → kalan sorguyu susturuyor.
 
 Sonuç: Çözüldü ✅
+
+Lab: SQL injection UNION attack, retrieving data from other tables
+Zorluk: Orta - https://portswigger.net/web-security/sql-injection/union-attacks/lab-retrieve-data-from-other-tables
+
+Hedef: users tablosundaki tüm username/password'leri çekip administrator olarak login olmak.
+
+Zaafiyet: category parametresi filtrelenmeden sorguya ekleniyor (UNION-based injection). Tablo ve sütun isimleri bu lab'da hazır veriliyor (users / username, password), schema keşfine gerek yok.
+
+Payload:
+1) Sütun sayısı: category=...' UNION SELECT NULL,NULL--   -> 2 sütun
+2) Veri: category=...' UNION SELECT username,password FROM users--   -> tüm kullanıcılar satır satır döküldü, administrator alındı
+
+Açıklama:
+- 2 sütun var, ikisi de text; tablo/sütun hazır verildiği için direkt users'tan çekildi (all_tables/information_schema'ya gerek yok).
+- FROM users tüm satırları döndürür; her kullanıcı ürünlerin altına ayrı bir satır olarak basılır — tek satır değil, aşağı kaydırınca hepsi görünür.
+- administrator satırındaki plaintext şifreyle login olundu.
+- -- → kalan sorguyu susturuyor.
+
+Sonuç: Çözüldü ✅
