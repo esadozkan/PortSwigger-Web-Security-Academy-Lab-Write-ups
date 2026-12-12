@@ -192,3 +192,25 @@ Açıklama:
 - -- → kalan sorguyu susturuyor.
 
 Sonuç: Çözüldü ✅
+
+Lab: SQL injection UNION attack, retrieving multiple values in a single column
+Zorluk: Orta - https://portswigger.net/web-security/sql-injection/union-attacks/lab-retrieve-multiple-values-in-single-column
+
+Hedef: users tablosundaki username/password'leri çekip administrator olarak login olmak.
+
+Zaafiyet: category parametresi filtrelenmeden sorguya ekleniyor (UNION-based injection). Bu lab'da 2 sütun var ama sadece biri text kabul ediyor; iki veri tek sütuna birleştirilerek (concatenation) çekiliyor.
+
+Payload:
+1) Sütun sayısı: category=...' UNION SELECT NULL,NULL--   -> 2 sütun
+2) Text sütun arama: category=...' UNION SELECT 'lphunter',NULL--  /  NULL,'lphunter'--   -> sadece 2. sütun text
+3) Veri: category=...' UNION SELECT NULL, username||'~'||password FROM users--   -> tüm kullanıcılar tek sütunda, administrator alındı
+
+Açıklama:
+- 2 sütun var ama sadece 2. sütun text; ilkine string koyulunca tip çakışmasından patlar.
+- Tek text sütun olduğu için username ve password || ile birleştirilip tek hücrede basıldı. '~' ayraç sayesinde hangisi username hangisi password ayırt ediliyor (administrator~sifre gibi gelir).
+- || Oracle/PostgreSQL'de string birleştirme operatörü; MySQL'de bunun yerine CONCAT(username,'~',password) kullanılır.
+- NULL, text olmayan sütunu dolduruyor.
+- administrator satırındaki plaintext şifreyle login olundu.
+- -- → kalan sorguyu susturuyor.
+
+Sonuç: Çözüldü ✅
