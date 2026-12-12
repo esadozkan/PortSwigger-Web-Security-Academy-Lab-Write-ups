@@ -14,7 +14,7 @@
 
 | Konu / Topic | Çözülen / Solved | Rapor |
 |---|---|---|
-| SQL Injection | 7 / 18 | [SQL_Injections.md](./SQL_Injections.md) |
+| SQL Injection | 8 / 18 | [SQL_Injections.md](./SQL_Injections.md) |
 
 ---
 

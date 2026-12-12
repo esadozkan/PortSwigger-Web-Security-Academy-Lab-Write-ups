@@ -152,3 +152,24 @@ Açıklama:
 - -- → kalan sorguyu susturuyor.
 
 Sonuç: Çözüldü ✅
+
+Lab: SQL injection UNION attack, finding a column containing text
+Zorluk: Orta - https://portswigger.net/web-security/sql-injection/union-attacks/lab-find-column-containing-text
+
+Hedef: String veri tutan sütunu bulmak ve lab'ın verdiği random değeri sonuç satırında göstermek.
+
+Zaafiyet: category parametresi filtrelenmeden sorguya ekleniyor (UNION-based injection).
+
+Payload:
+1) Sütun sayısı: category=...' ORDER BY 1--  2--  3--  4--   -> 4'te 500, 3 sütun
+2) Text sütun arama: category=...' UNION SELECT 'lphunter',NULL,NULL--  /  NULL,'lphunter',NULL--  /  NULL,NULL,'lphunter'--   -> 2. sütun 200 döndü ve lphunter bastı
+3) Random değeri bastırma: category=...' UNION SELECT NULL,'<lab-random-degeri>',NULL--   -> değer sayfada göründü, lab çözüldü
+
+Açıklama:
+- Sütun sayısı ORDER BY ile 3 bulundu.
+- Her sütuna tek tek string konup diğerleri NULL bırakıldı. String kabul etmeyen (sayısal/tarih) sütun tip çakışmasından 500 verir; text tutan sütun 200 döner ve değeri ekrana basar. Burada 2. sütun text.
+- NULL, aranmayan sütunları tip derdi olmadan doldurmaya yarıyor.
+- Text sütun bulununca 'lphunter' yerine lab'ın verdiği random değer yazıldı ve sonuç satırında gösterilerek lab çözüldü.
+- -- → kalan sorguyu susturuyor.
+
+Sonuç: Çözüldü ✅
